@@ -13,17 +13,19 @@ usage(){
 	printf "Usage: ./install <target>...\n"
 	printf "Tools (skipped if installed, FORCE=1 to reinstall):\n"
 	printf "\t core\t\t: xcode\n"
+	printf "\t dev\t\t: docker gh vscode\n"
 	printf "\t k8s\t\t: kubectl minikube\n"
 	printf "\t cloud\t\t: terraform aws gcloud (aws, gcloud run in containers)\n"
 	printf "Configs:\n"
 	printf "\t bashrc\t\t: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.\n"
 	printf "\t zshrc\t\t: zsh PATH, history, completion, prompt, aliases.\n"
-	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION.\n"
+	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION, GH_VERSION.\n"
 }
 
 expand(){
 	case $1 in
 		core)     echo xcode ;;
+		dev)      echo docker gh vscode ;;
 		k8s)      echo kubectl minikube ;;
 		cloud)    echo terraform aws gcloud ;;
 		*)        echo "$1" ;;
@@ -38,11 +40,33 @@ link(){ mkdir -p "$(dirname "$2")"; [[ -e $2 && ! -L $2 ]] && mv "$2" "$2.bak"; 
 installed(){
 	case $1 in
 		xcode)  xcode-select -p ;;
+		vscode) type code ;;
 		*)      type "$1" ;;
 	esac >/dev/null 2>&1
 }
 
 tool_xcode(){ xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
+
+tool_docker(){
+	get "https://desktop.docker.com/mac/main/$ARCH/Docker.dmg"
+	hdiutil attach -nobrowse -quiet -mountpoint "$TMP/m" "$TMP/dl"
+	sudo "$TMP/m/Docker.app/Contents/MacOS/install" --accept-license --user="$USER"
+	hdiutil detach -quiet "$TMP/m"
+}
+
+tool_gh(){
+	local v=${GH_VERSION:-$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | jq -r .tag_name)}
+	v=${v#v}
+	local f=gh_${v}_macOS_$ARCH u=https://github.com/cli/cli/releases/download/v$v
+	get "$u/$f.zip" "$(sha "$u/gh_${v}_checksums.txt" "$f.zip")"
+	unzip -qo "$TMP/dl" -d "$TMP" && install -m 755 "$TMP/$f/bin/gh" "$BIN"
+}
+
+tool_vscode(){
+	get "https://update.code.visualstudio.com/latest/darwin-$ARCH/stable"
+	ditto -xk "$TMP/dl" /Applications
+	ln -sf "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" "$BIN/code"
+}
 
 tool_kubectl(){
 	local u=https://dl.k8s.io/release/${KUBECTL_VERSION:-$(curl -fsSL https://dl.k8s.io/release/stable.txt)}/bin/darwin/$ARCH/kubectl
