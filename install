@@ -10,14 +10,17 @@ export PATH="$BIN:$PATH"
 mkdir -p "$BIN"
 
 usage(){
-	printf "Usage: ./install <target>...\n"
-	printf "Tools (skipped if installed, FORCE=1 to reinstall):\n"
+	printf "Usage: ./install [-f] <target>...\n"
+	printf "Tools (skipped if installed, -f to uninstall and reinstall clean):\n"
+	printf "\t all\t\t: All tools.\n"
 	printf "\t core\t\t: xcode\n"
 	printf "\t dev\t\t: docker gh vscode\n"
 	printf "\t k8s\t\t: kubectl minikube\n"
 	printf "\t cloud\t\t: terraform aws gcloud (aws, gcloud run in containers)\n"
 	printf "\t ai\t\t: ollama claude\n"
 	printf "Configs:\n"
+	printf "\t configs\t: All configs.\n"
+	printf "\t dotfiles\t: bashrc vimrc gitconfig\n"
 	printf "\t bashrc\t\t: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.\n"
 	printf "\t zshrc\t\t: zsh PATH, history, completion, prompt, aliases.\n"
 	printf "\t vimrc\t\t: Vim settings; follows macOS light/dark.\n"
@@ -28,11 +31,14 @@ usage(){
 
 expand(){
 	case $1 in
+		all)      echo xcode docker gh vscode kubectl minikube terraform aws gcloud ollama claude ;;
 		core)     echo xcode ;;
 		dev)      echo docker gh vscode ;;
 		k8s)      echo kubectl minikube ;;
 		cloud)    echo terraform aws gcloud ;;
 		ai)       echo ollama claude ;;
+		configs)  echo bashrc vimrc gitconfig vscode-settings ;;
+		dotfiles) echo bashrc vimrc gitconfig ;;
 		*)        echo "$1" ;;
 	esac
 }
@@ -48,6 +54,19 @@ installed(){
 		vscode) type code ;;
 		*)      type "$1" ;;
 	esac >/dev/null 2>&1
+}
+
+# Removes only what tool_<name> installed.
+uninstall(){
+	case $1 in
+		xcode)  sudo rm -rf /Library/Developer/CommandLineTools ;;
+		docker) sudo /Applications/Docker.app/Contents/MacOS/uninstall && sudo rm -rf /Applications/Docker.app ;;
+		vscode) rm -rf "/Applications/Visual Studio Code.app" "$BIN/code" ;;
+		ollama) rm -rf /Applications/Ollama.app "$BIN/ollama" ;;
+		gcloud) rm -f "$BIN/gcloud" "$BIN/gsutil" "$BIN/bq" ;;
+		claude) rm -rf "$BIN/claude" ~/.local/share/claude ;;
+		*)      rm -f "${BIN:?}/$1" ;;
+	esac
 }
 
 tool_xcode(){ xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
@@ -130,9 +149,13 @@ conf_vscode-settings(){
 }
 
 [[ $# -eq 0 || $1 == help ]] && { usage; exit 0; }
+[[ $1 == -f ]] && { FORCE=1; shift; }
 for t in $(for a; do expand "$a"; done); do
 	if declare -F "tool_$t" >/dev/null; then
-		if [[ -z ${FORCE:-} ]] && installed "$t"; then echo "$t is already installed."; continue; fi
+		if installed "$t"; then
+			[[ -z ${FORCE:-} ]] && { echo "$t is already installed."; continue; }
+			echo "Uninstalling $t ..."; uninstall "$t"
+		fi
 		echo "Installing $t ..."; "tool_$t"
 	elif declare -F "conf_$t" >/dev/null; then
 		echo "Configuring $t ..."; "conf_$t"

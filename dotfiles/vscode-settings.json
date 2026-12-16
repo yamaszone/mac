@@ -1,7 +1,5 @@
 {
-  "window.autoDetectColorScheme": true,
-  "workbench.preferredLightColorTheme": "Visual Studio Light",
-  "workbench.preferredDarkColorTheme": "Default Dark Modern",
+  "workbench.colorTheme": "Visual Studio Light",
   "editor.formatOnSave": true,
   "editor.minimap.enabled": false,
   "files.trimTrailingWhitespace": true,
