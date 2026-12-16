@@ -6,5 +6,5 @@ set expandtab shiftwidth=2 softtabstop=2 autoindent
 set ignorecase smartcase incsearch hlsearch
 set undofile undodir=~/.vim/undo directory=~/.vim/swap//
 call mkdir(expand('~/.vim/undo'), 'p') | call mkdir(expand('~/.vim/swap'), 'p')
-autocmd FileType go,make setlocal noexpandtab tabstop=4 shiftwidth=4
+autocmd FileType go,make,sh setlocal noexpandtab tabstop=4 shiftwidth=4 softtabstop=0
 autocmd FileType python setlocal shiftwidth=4 softtabstop=4
