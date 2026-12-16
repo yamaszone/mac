@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+help(){
+	echo "Usage:"
+	printf "\t health\t\t: Check installed tools (FILTER=regex to limit).\n"
+	printf "\t lint\t\t: Run shellcheck.\n"
+	printf "\t help\t\t: Show this help.\n"
+}
+
+case ${1:-help} in
+	health)
+		[[ -d tests/bats/lib ]] || git -c advice.detachedHead=false clone -q --depth 1 -b v1.14.0 https://github.com/bats-core/bats-core.git tests/bats/lib
+		tests/bats/lib/bin/bats --filter "${FILTER:-.}" tests/bats ;;
+	lint)
+		files=(install run bootstrap bin/dockerized)
+		if type shellcheck >/dev/null 2>&1; then shellcheck "${files[@]}"
+		else docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:stable "${files[@]}"; fi ;;
+	*) help ;;
+esac

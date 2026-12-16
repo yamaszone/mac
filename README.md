@@ -11,5 +11,5 @@ Then:
 ./install help
 ./install k8s cloud vimrc
 KUBECTL_VERSION=v1.36.0 ./install -f kubectl
-./run hc
+./run health
 ```
