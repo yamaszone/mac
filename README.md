@@ -26,15 +26,6 @@ curl -fsSL https://raw.githubusercontent.com/yamaszone/mac/main/bootstrap | DEST
 
 ## Usage
 ```
-cd ~/workspace/mac
-./install help
-./install k8s cloud vimrc
-KUBECTL_VERSION=v1.36.0 ./install -f kubectl
-./run health
-```
-
-## Targets
-```
 $ ./install
 Usage: ./install [-f] <target>...
 Tools (skipped if installed, -f to uninstall and reinstall clean):
