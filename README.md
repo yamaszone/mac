@@ -1,5 +1,5 @@
 # mac
-Developer setup on Apple Silicon macOS via CLI. Official vendor sources only (no Homebrew), checksums verified, CLIs in `~/.local/bin`, aws/gcloud run in official containers.
+Bootstrap a new macOS, mostly relying on official vendor sources without Homebrew.
 
 ## Install on a new Mac (no git needed)
 One-liner (installs everything; change `DEST` to use another folder):

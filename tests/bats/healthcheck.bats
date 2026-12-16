@@ -6,6 +6,7 @@ setup(){ export PATH="${BIN_DIR:-$HOME/.local/bin}:$PATH"; }
 @test "docker" { run docker --version; [ "$status" -eq 0 ]; }
 @test "gh" { run gh --version; [ "$status" -eq 0 ]; }
 @test "vscode" { run code --version; [ "$status" -eq 0 ]; }
+@test "ack" { run ack --version; [ "$status" -eq 0 ]; }
 @test "kubectl" { run kubectl version --client; [ "$status" -eq 0 ]; }
 @test "minikube" { run minikube version; [ "$status" -eq 0 ]; }
 @test "terraform" { run terraform version; [ "$status" -eq 0 ]; }

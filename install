@@ -14,7 +14,7 @@ usage(){
 	printf "Tools (skipped if installed, -f to uninstall and reinstall clean):\n"
 	printf "\t all\t\t: All tools.\n"
 	printf "\t core\t\t: xcode\n"
-	printf "\t dev\t\t: docker gh vscode\n"
+	printf "\t dev\t\t: docker gh vscode ack\n"
 	printf "\t k8s\t\t: kubectl minikube\n"
 	printf "\t cloud\t\t: terraform aws gcloud (aws, gcloud run in containers)\n"
 	printf "\t ai\t\t: ollama claude\n"
@@ -26,14 +26,14 @@ usage(){
 	printf "\t vimrc\t\t: Vim settings; follows macOS light/dark.\n"
 	printf "\t gitconfig\t: Git defaults and aliases. Identity via GIT_NAME, GIT_EMAIL.\n"
 	printf "\t vscode-settings: VS Code settings and extensions.\n"
-	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION, GH_VERSION.\n"
+	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION, GH_VERSION, ACK_VERSION.\n"
 }
 
 expand(){
 	case $1 in
-		all)      echo xcode docker gh vscode kubectl minikube terraform aws gcloud ollama claude ;;
+		all)      echo xcode docker gh vscode ack kubectl minikube terraform aws gcloud ollama claude ;;
 		core)     echo xcode ;;
-		dev)      echo docker gh vscode ;;
+		dev)      echo docker gh vscode ack ;;
 		k8s)      echo kubectl minikube ;;
 		cloud)    echo terraform aws gcloud ;;
 		ai)       echo ollama claude ;;
@@ -90,6 +90,12 @@ tool_vscode(){
 	get "https://update.code.visualstudio.com/latest/darwin-$ARCH/stable"
 	ditto -xk "$TMP/dl" /Applications
 	ln -sf "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" "$BIN/code"
+}
+
+tool_ack(){
+	local v=${ACK_VERSION:-$(curl -fsSL https://beyondgrep.com/install/ | grep -oE 'ack-v3[.0-9]*[0-9]' | head -1)}
+	v=${v#ack-}; v=${v#v}
+	get "https://beyondgrep.com/ack-v$v" && install -m 755 "$TMP/dl" "$BIN/ack"
 }
 
 tool_kubectl(){
