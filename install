@@ -13,16 +13,18 @@ usage(){
 	printf "Usage: ./install <target>...\n"
 	printf "Tools (skipped if installed, FORCE=1 to reinstall):\n"
 	printf "\t core\t\t: xcode\n"
+	printf "\t k8s\t\t: kubectl minikube\n"
 	printf "\t cloud\t\t: terraform aws gcloud (aws, gcloud run in containers)\n"
 	printf "Configs:\n"
 	printf "\t bashrc\t\t: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.\n"
 	printf "\t zshrc\t\t: zsh PATH, history, completion, prompt, aliases.\n"
-	printf "Pin versions: TERRAFORM_VERSION.\n"
+	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION.\n"
 }
 
 expand(){
 	case $1 in
 		core)     echo xcode ;;
+		k8s)      echo kubectl minikube ;;
 		cloud)    echo terraform aws gcloud ;;
 		*)        echo "$1" ;;
 	esac
@@ -41,6 +43,16 @@ installed(){
 }
 
 tool_xcode(){ xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
+
+tool_kubectl(){
+	local u=https://dl.k8s.io/release/${KUBECTL_VERSION:-$(curl -fsSL https://dl.k8s.io/release/stable.txt)}/bin/darwin/$ARCH/kubectl
+	get "$u" "$(curl -fsSL "$u.sha256")" && install -m 755 "$TMP/dl" "$BIN/kubectl"
+}
+
+tool_minikube(){
+	local u=https://storage.googleapis.com/minikube/releases/${MINIKUBE_VERSION:-latest}/minikube-darwin-$ARCH
+	get "$u" "$(curl -fsSL "$u.sha256")" && install -m 755 "$TMP/dl" "$BIN/minikube"
+}
 
 tool_terraform(){
 	local v=${TERRAFORM_VERSION:-$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r .current_version)}
