@@ -1,0 +1,12 @@
+{
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredLightColorTheme": "Visual Studio Light",
+  "workbench.preferredDarkColorTheme": "Default Dark Modern",
+  "editor.formatOnSave": true,
+  "editor.minimap.enabled": false,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "git.autofetch": true,
+  "claudeCode.preferredLocation": "panel",
+  "telemetry.telemetryLevel": "off"
+}

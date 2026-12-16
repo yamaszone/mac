@@ -20,6 +20,9 @@ usage(){
 	printf "Configs:\n"
 	printf "\t bashrc\t\t: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.\n"
 	printf "\t zshrc\t\t: zsh PATH, history, completion, prompt, aliases.\n"
+	printf "\t vimrc\t\t: Vim settings; follows macOS light/dark.\n"
+	printf "\t gitconfig\t: Git defaults and aliases. Identity via GIT_NAME, GIT_EMAIL.\n"
+	printf "\t vscode-settings: VS Code settings and extensions.\n"
 	printf "Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION, GH_VERSION.\n"
 }
 
@@ -111,6 +114,19 @@ conf_bashrc(){
 	rc bashrc ~/.bashrc
 	grep -qs bashrc ~/.bash_profile || echo 'source ~/.bashrc' >> ~/.bash_profile
 	[[ $SHELL == /bin/bash ]] || chsh -s /bin/bash
+}
+
+conf_vimrc(){ link dotfiles/vimrc ~/.vimrc; }
+
+conf_gitconfig(){
+	git config --global include.path "$PWD/dotfiles/gitconfig"
+	[[ -z ${GIT_NAME:-} ]] || git config --global user.name "$GIT_NAME"
+	[[ -z ${GIT_EMAIL:-} ]] || git config --global user.email "$GIT_EMAIL"
+}
+
+conf_vscode-settings(){
+	link dotfiles/vscode-settings.json ~/Library/Application\ Support/Code/User/settings.json
+	xargs -n1 code --install-extension < dotfiles/vscode-extensions.txt
 }
 
 [[ $# -eq 0 || $1 == help ]] && { usage; exit 0; }
