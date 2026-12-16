@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage(){
+	printf "Usage: ./install <target>...\n"
+	printf "Tools (skipped if installed, FORCE=1 to reinstall):\n"
+	printf "\t core\t\t: xcode\n"
+}
+
+expand(){
+	case $1 in
+		core)     echo xcode ;;
+		*)        echo "$1" ;;
+	esac
+}
+
+installed(){
+	case $1 in
+		xcode)  xcode-select -p ;;
+		*)      type "$1" ;;
+	esac >/dev/null 2>&1
+}
+
+tool_xcode(){ xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
+
+[[ $# -eq 0 || $1 == help ]] && { usage; exit 0; }
+for t in $(for a; do expand "$a"; done); do
+	if declare -F "tool_$t" >/dev/null; then
+		if [[ -z ${FORCE:-} ]] && installed "$t"; then echo "$t is already installed."; continue; fi
+		echo "Installing $t ..."; "tool_$t"
+	else
+		echo "Unknown target: $t"; usage; exit 1
+	fi
+done
