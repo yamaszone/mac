@@ -3,5 +3,5 @@
 set -euo pipefail
 xcode-select -p >/dev/null 2>&1 || { xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
 DEST=${DEST:-$HOME/workspace/mac}
-[[ -d $DEST ]] || git clone https://github.com/yamaszone/mac.git "$DEST"
+if [[ -d $DEST ]]; then git -C "$DEST" pull --ff-only; else git clone https://github.com/yamaszone/mac.git "$DEST"; fi
 "$DEST/install" "${@:-help}"

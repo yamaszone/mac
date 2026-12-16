@@ -79,8 +79,8 @@ tool_docker(){
 }
 
 tool_gh(){
-	local v=${GH_VERSION:-$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | jq -r .tag_name)}
-	v=${v#v}
+	local v=${GH_VERSION:-$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cli/cli/releases/latest)}
+	v=${v##*/}; v=${v#v}
 	local f=gh_${v}_macOS_$ARCH u=https://github.com/cli/cli/releases/download/v$v
 	get "$u/$f.zip" "$(sha "$u/gh_${v}_checksums.txt" "$f.zip")"
 	unzip -qo "$TMP/dl" -d "$TMP" && install -m 755 "$TMP/$f/bin/gh" "$BIN"
