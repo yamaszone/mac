@@ -1,0 +1,13 @@
+#!/bin/bash
+# Runs official CLI images as native commands. Symlinked as aws, gcloud, gsutil, bq.
+cmd=$(basename "$0")
+if [[ $cmd == aws ]]; then
+	img=amazon/aws-cli:${AWS_CLI_TAG:-latest} cfg=.aws
+else
+	img=gcr.io/google.com/cloudsdktool/google-cloud-cli:${GCLOUD_TAG:-stable} cfg=.config/gcloud
+	set -- "$cmd" "$@"
+fi
+tty=; [[ -t 0 && -t 1 ]] && tty=t
+mkdir -p "$HOME/$cfg"
+exec docker run --rm -i$tty -v "$HOME/$cfg:/root/$cfg" -v "$PWD:$PWD" -w "$PWD" \
+	-e AWS_PROFILE -e AWS_REGION -e CLOUDSDK_CORE_PROJECT "$img" "$@"

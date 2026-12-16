@@ -2,18 +2,36 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+BIN=${BIN_DIR:-$HOME/.local/bin}
+ARCH=$(uname -m | sed s/x86_64/amd64/)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+export PATH="$BIN:$PATH"
+mkdir -p "$BIN"
+
 usage(){
 	printf "Usage: ./install <target>...\n"
 	printf "Tools (skipped if installed, FORCE=1 to reinstall):\n"
 	printf "\t core\t\t: xcode\n"
+	printf "\t cloud\t\t: terraform aws gcloud (aws, gcloud run in containers)\n"
+	printf "Configs:\n"
+	printf "\t bashrc\t\t: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.\n"
+	printf "\t zshrc\t\t: zsh PATH, history, completion, prompt, aliases.\n"
+	printf "Pin versions: TERRAFORM_VERSION.\n"
 }
 
 expand(){
 	case $1 in
 		core)     echo xcode ;;
+		cloud)    echo terraform aws gcloud ;;
 		*)        echo "$1" ;;
 	esac
 }
+
+# param $1 - URL, $2 - sha256 (optional)
+get(){ curl -fL# -o "$TMP/dl" "$1"; [[ -z ${2:-} ]] || shasum -a 256 -c <<<"$2  $TMP/dl"; }
+sha(){ curl -fsSL "$1" | grep "$2" | cut -d' ' -f1; }
+link(){ mkdir -p "$(dirname "$2")"; [[ -e $2 && ! -L $2 ]] && mv "$2" "$2.bak"; ln -sfn "$PWD/$1" "$2"; }
 
 installed(){
 	case $1 in
@@ -24,11 +42,38 @@ installed(){
 
 tool_xcode(){ xcode-select --install; until xcode-select -p >/dev/null 2>&1; do sleep 10; done; }
 
+tool_terraform(){
+	local v=${TERRAFORM_VERSION:-$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r .current_version)}
+	local f=terraform_${v}_darwin_$ARCH.zip u=https://releases.hashicorp.com/terraform/$v
+	get "$u/$f" "$(sha "$u/terraform_${v}_SHA256SUMS" "$f")"
+	unzip -qo "$TMP/dl" terraform -d "$TMP" && install -m 755 "$TMP/terraform" "$BIN"
+}
+
+tool_aws(){ ln -sf "$PWD/bin/dockerized" "$BIN/aws"; }
+tool_gcloud(){ for c in gcloud gsutil bq; do ln -sf "$PWD/bin/dockerized" "$BIN/$c"; done; }
+
+# param $1 - dotfile, $2 - rc file that sources it
+rc(){
+	link dotfiles/aliases ~/.config/mac-silicon/aliases
+	link "dotfiles/$1" ~/.config/mac-silicon/"$1"
+	grep -qs "mac-silicon/$1" "$2" || echo "source ~/.config/mac-silicon/$1" >> "$2"
+}
+
+conf_zshrc(){ rc zshrc ~/.zshrc; }
+
+conf_bashrc(){
+	rc bashrc ~/.bashrc
+	grep -qs bashrc ~/.bash_profile || echo 'source ~/.bashrc' >> ~/.bash_profile
+	[[ $SHELL == /bin/bash ]] || chsh -s /bin/bash
+}
+
 [[ $# -eq 0 || $1 == help ]] && { usage; exit 0; }
 for t in $(for a; do expand "$a"; done); do
 	if declare -F "tool_$t" >/dev/null; then
 		if [[ -z ${FORCE:-} ]] && installed "$t"; then echo "$t is already installed."; continue; fi
 		echo "Installing $t ..."; "tool_$t"
+	elif declare -F "conf_$t" >/dev/null; then
+		echo "Configuring $t ..."; "conf_$t"
 	else
 		echo "Unknown target: $t"; usage; exit 1
 	fi

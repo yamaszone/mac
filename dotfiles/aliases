@@ -1,0 +1,6 @@
+alias ll='ls -lahG' tf=terraform
+alias k=kubectl kp='kubectl get pods -o wide' kn='kubectl get nodes -o wide' kd='kubectl get deploy' \
+	ks='kubectl get svc -o wide' ktp='kubectl top pod' ktn='kubectl top node' kl='kubectl logs' \
+	kc='kubectl config get-contexts' kcm='kubectl get cm'
+alias g=git gs='git status' gc='git commit' ga='git add' gb='git branch' gco='git checkout' \
+	gp='git push' gpl='git pull' gf='git fetch' gd='git diff' gdc='git diff --cached'

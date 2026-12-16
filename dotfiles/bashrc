@@ -1,0 +1,16 @@
+export PATH="$HOME/.local/bin:$PATH" EDITOR=vim BASH_SILENCE_DEPRECATION_WARNING=1
+HISTSIZE=100000 HISTFILESIZE=100000 HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend
+
+GIT_SHARE=/Library/Developer/CommandLineTools/usr/share/git-core
+source $GIT_SHARE/git-completion.bash
+source $GIT_SHARE/git-prompt.sh
+type kubectl &>/dev/null && eval "$(kubectl completion bash)" && complete -o default -F __start_kubectl k
+type minikube &>/dev/null && eval "$(minikube completion bash)"
+type gh &>/dev/null && eval "$(gh completion -s bash)"
+type terraform &>/dev/null && complete -C terraform terraform
+source ~/.config/mac-silicon/aliases
+__git_complete g __git_main
+__git_complete gco _git_checkout
+
+PS1='\[\e[34m\]\w\[\e[35m\]$(__git_ps1 " (%s)")\[\e[0m\] \$ '

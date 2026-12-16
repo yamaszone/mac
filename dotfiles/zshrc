@@ -1,0 +1,14 @@
+path=("$HOME/.local/bin" $path)
+export EDITOR=vim
+HISTFILE=~/.zsh_history HISTSIZE=100000 SAVEHIST=100000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS AUTO_CD PROMPT_SUBST
+
+autoload -Uz compinit vcs_info && compinit
+zstyle ':completion:*' rehash true
+(( $+commands[kubectl] )) && source <(kubectl completion zsh)
+(( $+commands[gh] )) && source <(gh completion -s zsh)
+precmd(){ vcs_info; }
+zstyle ':vcs_info:git:*' formats ' %F{magenta}(%b)%f'
+PROMPT='%F{blue}%~%f${vcs_info_msg_0_} %(?.%F{green}.%F{red})❯%f '
+
+source ~/.config/mac-silicon/aliases
