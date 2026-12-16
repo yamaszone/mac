@@ -32,3 +32,25 @@ cd ~/workspace/mac
 KUBECTL_VERSION=v1.36.0 ./install -f kubectl
 ./run health
 ```
+
+## Targets
+```
+$ ./install
+Usage: ./install [-f] <target>...
+Tools (skipped if installed, -f to uninstall and reinstall clean):
+	 all		: All tools.
+	 core		: xcode
+	 dev		: docker gh vscode ack
+	 k8s		: kubectl minikube
+	 cloud		: terraform aws gcloud (aws, gcloud run in containers)
+	 ai		: ollama claude
+Configs:
+	 configs	: All configs.
+	 dotfiles	: bashrc vimrc gitconfig
+	 bashrc		: bash PATH, history, completion, prompt, aliases. Makes bash the login shell.
+	 zshrc		: zsh PATH, history, completion, prompt, aliases.
+	 vimrc		: Vim settings; follows macOS light/dark.
+	 gitconfig	: Git defaults and aliases. Identity via GIT_NAME, GIT_EMAIL.
+	 vscode-settings: VS Code settings and extensions.
+Pin versions: KUBECTL_VERSION, MINIKUBE_VERSION, TERRAFORM_VERSION, GH_VERSION, ACK_VERSION.
+```
