@@ -7,10 +7,8 @@ on:
 jobs:
   test:
     runs-on: macos-latest
-    env:
-      BIN_DIR: ${{ runner.temp }}/bin
     steps:
       - uses: actions/checkout@v7
       - run: brew install shellcheck && ./run lint
-      - run: ./install -f gh kubectl minikube terraform
-      - run: FILTER='^(gh|kubectl|minikube|terraform)$' ./run health
+      - run: BIN_DIR=$RUNNER_TEMP/bin ./install -f gh kubectl minikube terraform
+      - run: BIN_DIR=$RUNNER_TEMP/bin FILTER='^(gh|kubectl|minikube|terraform)$' ./run health
